@@ -1,5 +1,7 @@
+import 'package:insight/features/parser/domain/entities/game_mode.dart';
 import 'package:insight/features/parser/domain/entities/player_performance.dart';
 import 'package:insight/features/parser/utils/mlbb_parser.dart';
+import 'package:insight/features/parser/utils/mlbb_validator.dart';
 
 /// Estado de un campo en la auditoría de evidencia.
 ///
@@ -48,9 +50,9 @@ class CaptureAudit {
 
   /// Conteo por estado, para la línea de metadata del reporte.
   Map<ExtractionFieldStatus, int> get tally => {
-        for (final s in ExtractionFieldStatus.values)
-          s: rows.where((r) => r.status == s).length,
-      };
+    for (final s in ExtractionFieldStatus.values)
+      s: rows.where((r) => r.status == s).length,
+  };
 }
 
 /// Compone, por cada etiqueta OCR, el patrón con valor (`[\s:]*` absorbe el
@@ -58,11 +60,11 @@ class CaptureAudit {
 /// de label pelado, que sirve para distinguir "label sin valor" de
 /// "label ausente". El primer patrón con match gana.
 List<RegExp> _labels(List<String> labels) => [
-      for (final l in labels) ...[
-        RegExp('$l[\\s:]*(\\d[\\d.,]*)', caseSensitive: false),
-        RegExp(l, caseSensitive: false),
-      ],
-    ];
+  for (final l in labels) ...[
+    RegExp('$l[\\s:]*(\\d[\\d.,]*)', caseSensitive: false),
+    RegExp(l, caseSensitive: false),
+  ],
+];
 
 /// Tabla de evidencia OCR, indexada por los nombres exactos que devuelve
 /// `StatsParser.getFieldsForVerification`.
@@ -79,10 +81,7 @@ final Map<String, List<RegExp>> kExtractionEvidencePatterns = {
     r'Juegos?\s*Jugados?',
     r'Total\s*(?:Games?|Matches?)',
   ]),
-  'Tasa de Victorias': _labels([
-    r'Tasa\s*(?:de\s*)?Victorias?',
-    r'Win\s*Rate',
-  ]),
+  'Tasa de Victorias': _labels([r'Tasa\s*(?:de\s*)?Victorias?', r'Win\s*Rate']),
   'MVP': _labels([r'MVP', r'Most\s*Valuable\s*Player']),
   'KDA': _labels([r'KDA', r'Kill[s]?\s*Death\s*Assist']),
   'Participación en Equipo': _labels([
@@ -123,13 +122,12 @@ final Map<String, List<RegExp>> kExtractionEvidencePatterns = {
     r'Asesinatos?\s+Dobles?',
     r'Double\s*Kill',
   ]),
-  'MVP Perdedor': _labels([
-    r'MVP\s*Perdedor',
-    r'Losing\s*MVP',
-    r'MVP\s*Loss',
-  ]),
+  'MVP Perdedor': _labels([r'MVP\s*Perdedor', r'Losing\s*MVP', r'MVP\s*Loss']),
   'Asesinatos Máx.': _labels([r'Asesinatos?\s*M[aá]x\.?', r'Kills?\s*Max']),
-  'Asistencias Máx.': _labels([r'Asistencias?\s*M[aá]x\.?', r'Max\.?\s*Assists?']),
+  'Asistencias Máx.': _labels([
+    r'Asistencias?\s*M[aá]x\.?',
+    r'Max\.?\s*Assists?',
+  ]),
   'Racha de Victorias Máx.': _labels([
     r'Racha\s*(?:de\s*)?Victorias?\s*M[aá]x\.?',
     r'Racha\s*Vic\.?\s*M[aá]x',
@@ -168,10 +166,8 @@ CaptureAudit buildCaptureAudit({
 }
 
 ExtractionFieldRow _classify(StatField field, String ocrText) {
-  final parsed = double.tryParse(
-        field.value.replaceAll('%', '').replaceAll(',', ''),
-      ) ??
-      0;
+  final parsed =
+      double.tryParse(field.value.replaceAll('%', '').replaceAll(',', '')) ?? 0;
 
   if (parsed != 0) {
     return ExtractionFieldRow(
@@ -198,7 +194,9 @@ ExtractionFieldRow _classify(StatField field, String ocrText) {
       );
     }
 
-    final isZero = RegExp(r'^0+$').hasMatch(raw.replaceAll(RegExp(r'[^0-9]'), ''));
+    final isZero = RegExp(
+      r'^0+$',
+    ).hasMatch(raw.replaceAll(RegExp(r'[^0-9]'), ''));
     return ExtractionFieldRow(
       field: field.name,
       value: field.value,
@@ -222,8 +220,119 @@ ExtractionFieldRow _classify(StatField field, String ocrText) {
 
 /// `ml_extraction_report_YYYYMMDD_HHMMSS.md`
 String extractionReportFileName(DateTime now) {
-  String two(int v) => v.toString().padLeft(2, '0');
-  final stamp = '${now.year}${two(now.month)}${two(now.day)}'
-      '_${two(now.hour)}${two(now.minute)}${two(now.second)}';
+  final stamp =
+      '${now.year}${_two(now.month)}${_two(now.day)}'
+      '_${_two(now.hour)}${_two(now.minute)}${_two(now.second)}';
   return 'ml_extraction_report_$stamp.md';
 }
+
+String _two(int v) => v.toString().padLeft(2, '0');
+
+/// Metadata de la imagen capturada. La arma el mixin de upload de forma
+/// best-effort; acá solo viaja como dato plano.
+class ImageReportMetadata {
+  final String path;
+  final int? width;
+  final int? height;
+  final int? sizeBytes;
+
+  const ImageReportMetadata({
+    required this.path,
+    this.width,
+    this.height,
+    this.sizeBytes,
+  });
+}
+
+/// Arma el `.md` de 7 secciones.
+///
+/// [ocrText] se emite byte a byte: los fences usan 4 backticks justamente para
+/// que el texto crudo no pueda romper el markdown. [audit] se recibe ya
+/// construido para que la tabla nunca pueda contradecir la visibilidad del botón.
+String buildExtractionReport({
+  required CaptureAudit audit,
+  required String ocrText,
+  required List<String> extractionLog,
+  required ValidationResult? validation,
+  required GameMode mode,
+  required DateTime generatedAt,
+  ImageReportMetadata? image,
+}) {
+  final dims = (image?.width != null && image?.height != null)
+      ? '${image!.width} x ${image.height}'
+      : '—';
+
+  final b = StringBuffer()
+    ..writeln('# Reporte de Extracción — Diagnóstico OCR')
+    ..writeln(
+      '> ⚠️ **Contiene datos personales.** El texto OCR crudo incluye el alias '
+      'del jugador y el ID de cuenta tal como aparecen en la captura. '
+      'Revísalo antes de compartirlo.',
+    )
+    ..writeln()
+    ..writeln('## 1. Metadata')
+    ..writeln('| Clave | Valor |')
+    ..writeln('|---|---|')
+    ..writeln('| Modo | ${mode.shortName} |')
+    ..writeln(
+      '| Generado | ${generatedAt.year}-${_two(generatedAt.month)}-'
+      '${_two(generatedAt.day)} ${_two(generatedAt.hour)}:'
+      '${_two(generatedAt.minute)}:${_two(generatedAt.second)} |',
+    )
+    ..writeln('| Archivo | ${extractionReportFileName(generatedAt)} |')
+    ..writeln('| Imagen | ${image?.path ?? '—'} |')
+    ..writeln('| Imagen (px) | $dims |')
+    ..writeln('| Imagen (bytes) | ${image?.sizeBytes ?? '—'} |')
+    ..writeln('| Caracteres OCR | ${ocrText.length} |')
+    ..writeln(
+      '| Estado de campos | '
+      '${audit.tally.entries.map((e) => '${e.key.name} ${e.value}').join(' · ')} |',
+    )
+    ..writeln('| needsReport | ${audit.needsReport} |')
+    ..writeln()
+    ..writeln('## 2. Texto OCR crudo')
+    ..writeln()
+    ..writeln('````')
+    ..write(ocrText)
+    ..writeln()
+    ..writeln('````')
+    ..writeln()
+    ..writeln('## 3. Auditoría de campos')
+    ..writeln()
+    ..writeln('| Campo | Valor | Estado | Evidencia |')
+    ..writeln('|---|---|---|---|');
+  for (final r in audit.rows) {
+    b.writeln(
+      '| ${r.field} | ${r.value} | ${r.status.name} | ${_cell(r.evidence)} |',
+    );
+  }
+
+  b
+    ..writeln()
+    ..writeln('## 4. Log del parser')
+    ..writeln()
+    ..writeln('````')
+    ..writeln(extractionLog.join('\n'))
+    ..writeln('````')
+    ..writeln()
+    ..writeln('## 5. Validación')
+    ..writeln()
+    ..write(
+      validation == null
+          ? '_(sin validación)_\n'
+          : StatsValidator.getDebugReport(validation),
+    )
+    ..writeln()
+    ..writeln('## 6. Pie')
+    ..writeln(
+      'Generado por Insight · auditoría heurística basada en regex de evidencia '
+      'sobre el texto OCR; puede marcar `fallo` donde la imagen no muestra el '
+      'campo. `needsReport = hay ≥1 fallo`.',
+    );
+
+  return b.toString();
+}
+
+/// Una celda de tabla no puede traer saltos de línea ni pipes del OCR.
+String _cell(String text) =>
+    text.replaceAll(RegExp(r'\s+'), ' ').replaceAll('|', r'\|');
