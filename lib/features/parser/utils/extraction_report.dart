@@ -244,7 +244,8 @@ class ImageReportMetadata {
   });
 }
 
-/// Arma el `.md` de 7 secciones.
+/// Arma el `.md`: 6 secciones numeradas bajo un encabezado H1 (7 encabezados
+/// en total, que es lo que fija el test de orden).
 ///
 /// [ocrText] se emite byte a byte: los fences usan 4 backticks justamente para
 /// que el texto crudo no pueda romper el markdown. [audit] se recibe ya

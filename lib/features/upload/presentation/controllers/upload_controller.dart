@@ -36,6 +36,7 @@ class StatsUploadController extends ChangeNotifier {
   late final Map<GameMode, ValidationResult?> _validationResults;
   late final Map<GameMode, bool> _isProcessing;
   late final Map<GameMode, List<String>> _extractionLogs;
+  late final Map<GameMode, String> _ocrTexts;
 
   GameMode? _currentProcessingMode;
   GameMode? _lastProcessedMode;
@@ -72,12 +73,17 @@ class StatsUploadController extends ChangeNotifier {
     return List.unmodifiable(_extractionLogs[mode] ?? []);
   }
 
+  String? ocrTextFor(GameMode mode) {
+    return _ocrTexts[mode];
+  }
+
   void _initializeState() {
     _uploadedImages = {};
     _parsedStats = {};
     _validationResults = {};
     _isProcessing = {};
     _extractionLogs = {};
+    _ocrTexts = {};
 
     for (final mode in availableModes) {
       _isProcessing[mode] = false;
@@ -130,6 +136,7 @@ class StatsUploadController extends ChangeNotifier {
       _parsedStats[mode] = parseResult.stats;
       _validationResults[mode] = validation;
       _extractionLogs[mode] = List.from(parseResult.extractionLog);
+      _ocrTexts[mode] = text;
       _isProcessing[mode] = false;
 
       _currentProcessingMode = null;
@@ -182,6 +189,7 @@ class StatsUploadController extends ChangeNotifier {
     _parsedStats[mode] = null;
     _validationResults[mode] = null;
     _extractionLogs[mode] = [];
+    _ocrTexts.remove(mode);
     _isProcessing[mode] = false;
 
     if (_currentProcessingMode == mode) {
@@ -269,6 +277,7 @@ class StatsUploadController extends ChangeNotifier {
     _validationResults.clear();
     _isProcessing.clear();
     _extractionLogs.clear();
+    _ocrTexts.clear();
     _currentProcessingMode = null;
     _lastProcessedMode = null;
 

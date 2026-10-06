@@ -14,6 +14,8 @@ import 'core/utils/stats_validator_test.dart' as stats_validator;
 
 // Parser — Diagnóstico de extracción
 import 'features/parser/utils/extraction_report_test.dart' as extraction_report;
+import 'features/upload/presentation/widgets/validation_result_dialog_test.dart'
+    as validation_dialog;
 
 // Stats — Entities & Models
 import 'features/stats/domain/entities/entities_test.dart' as stats_entities;
@@ -46,6 +48,7 @@ void main() {
 
   // Parser module
   extraction_report.main();
+  validation_dialog.main();
 
   // Stats module
   stats_entities.main();

@@ -146,6 +146,29 @@ void main() {
       });
     });
 
+    // ── ocrTextFor ────────────────────────────────────────────
+    group('ocrTextFor', () {
+      test('retorna texto OCR crudo tras handleOcrSuccessWithDiagnostics', () {
+        controller.startProcessing(GameMode.total);
+        controller.handleOcrSuccessWithDiagnostics(_sampleOcrText, '/fake/path.png');
+        expect(controller.ocrTextFor(GameMode.total), equals(_sampleOcrText));
+      });
+
+      test('retorna null tras removeStats', () {
+        controller.startProcessing(GameMode.total);
+        controller.handleOcrSuccessWithDiagnostics(_sampleOcrText, '/fake/path.png');
+        controller.removeStats(GameMode.total);
+        expect(controller.ocrTextFor(GameMode.total), isNull);
+      });
+
+      test('retorna null para todos los modos tras dispose', () {
+        controller.startProcessing(GameMode.total);
+        controller.handleOcrSuccessWithDiagnostics(_sampleOcrText, '/fake/path.png');
+        controller.dispose();
+        expect(controller.ocrTextFor(GameMode.total), isNull);
+      });
+    });
+
     // ── handleOcrError ────────────────────────────────────────────
 
     group('handleOcrError', () {

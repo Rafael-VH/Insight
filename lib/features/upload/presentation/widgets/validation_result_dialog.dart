@@ -9,12 +9,20 @@ class ValidationResultDialog extends StatelessWidget {
     required this.onRetry,
     required this.onAccept,
     this.useAwesome = true,
+    this.showReport = false,
+    this.onGenerateReport,
   });
 
   final ValidationResult result;
   final VoidCallback onRetry;
   final VoidCallback onAccept;
   final bool useAwesome;
+
+  /// Gate for the diagnostics button. The caller sets it from
+  /// `CaptureAudit.needsReport` so the button can never contradict the audit
+  /// table rendered above it.
+  final bool showReport;
+  final VoidCallback? onGenerateReport;
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +159,26 @@ class ValidationResultDialog extends StatelessWidget {
             ),
 
             // Botones mejorados
-            Padding(padding: const EdgeInsets.all(16), child: _buildAwesomeActions(context)),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildAwesomeActions(context),
+                  if (showReport && onGenerateReport != null) ...[
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        onGenerateReport!();
+                      },
+                      child: const Text('Generar Reporte'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -240,12 +267,14 @@ class ValidationResultDialog extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Completitud de Datos',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface, // Adaptado
+            Expanded(
+              child: Text(
+                'Completitud de Datos',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface, // Adaptado
+                ),
               ),
             ),
             Text(
@@ -638,6 +667,16 @@ class ValidationResultDialog extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 8),
+        if (showReport && onGenerateReport != null) ...[
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              onGenerateReport!();
+            },
+            child: const Text('Generar Reporte'),
+          ),
+          const SizedBox(height: 8),
+        ],
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cerrar')),
       ],
     );
@@ -694,6 +733,8 @@ class ValidationResultDialog extends StatelessWidget {
     required VoidCallback onRetry,
     required VoidCallback onAccept,
     bool useAwesome = true,
+    bool showReport = false,
+    VoidCallback? onGenerateReport,
   }) {
     return showDialog(
       context: context,
@@ -703,6 +744,8 @@ class ValidationResultDialog extends StatelessWidget {
         onRetry: onRetry,
         onAccept: onAccept,
         useAwesome: useAwesome,
+        showReport: showReport,
+        onGenerateReport: onGenerateReport,
       ),
     );
   }

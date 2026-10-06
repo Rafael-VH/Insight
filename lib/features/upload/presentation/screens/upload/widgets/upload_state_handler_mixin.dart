@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:image/image.dart';
+import 'package:insight/core/injection/injection_container.dart';
+import 'package:insight/features/parser/utils/extraction_report.dart';
 import 'package:insight/features/parser/utils/mlbb_validator.dart';
 import 'package:insight/features/history/presentation/bloc/history_bloc.dart';
 import 'package:insight/features/history/presentation/bloc/history_event.dart';
@@ -13,9 +17,11 @@ import 'package:insight/features/upload/presentation/bloc/upload_bloc.dart';
 import 'package:insight/features/upload/presentation/bloc/upload_event.dart';
 import 'package:insight/features/upload/presentation/bloc/upload_state.dart';
 import 'package:insight/features/upload/presentation/controllers/upload_controller.dart';
+import 'package:insight/features/upload/data/datasources/json_export_datasource.dart';
 import 'package:insight/core/services/dialog_service.dart';
 import 'package:insight/features/parser/presentation/utils/game_mode_extensions.dart';
 import 'package:insight/features/upload/presentation/widgets/validation_result_dialog.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// Mixin con toda la lógica de manejo de estados de OCR y Stats BLoC.
 ///
@@ -238,6 +244,16 @@ mixin UploadStateHandlerMixin<T extends StatefulWidget> on State<T> {
   void showValidationDialog(ValidationResult validation, GameMode? mode) {
     if (mode != null) currentValidatingMode = mode;
 
+    // El botón se decide con la MISMA auditoría que arma la tabla del reporte.
+    // Calcularla dos veces deja la puerta abierta a que el botón prometa un
+    // reporte que la tabla contradiga. Sin texto OCR no hay auditoría posible,
+    // y entonces no hay nada que reportear (D-2): tampoco botón.
+    final stats = mode == null ? null : uploadController.parsedStats[mode];
+    final ocrText = mode == null ? null : uploadController.ocrTextFor(mode);
+    final audit = (stats != null && ocrText != null)
+        ? buildCaptureAudit(stats: stats, ocrText: ocrText)
+        : null;
+
     ValidationResultDialog.show(
       context: context,
       result: validation,
@@ -248,6 +264,10 @@ mixin UploadStateHandlerMixin<T extends StatefulWidget> on State<T> {
         }
       },
       onAccept: () => _onValidationAccepted(validation, mode),
+      showReport: audit?.needsReport ?? false,
+      onGenerateReport: (mode != null && audit != null)
+          ? () => _generateExtractionReport(mode, audit)
+          : null,
     );
   }
 
@@ -257,7 +277,9 @@ mixin UploadStateHandlerMixin<T extends StatefulWidget> on State<T> {
     final modeName = mode?.fullDisplayName ?? 'el modo seleccionado';
 
     if (validation.isValid) {
-      _showSuccess('✓ Estadísticas de $modeName listas. Pulsa Guardar cuando estés listo.');
+      _showSuccess(
+        '✓ Estadísticas de $modeName listas. Pulsa Guardar cuando estés listo.',
+      );
     } else {
       _showWarning(
         'Estadísticas de $modeName incompletas. Puedes guardar igualmente o reintentar.',
@@ -265,10 +287,97 @@ mixin UploadStateHandlerMixin<T extends StatefulWidget> on State<T> {
     }
   }
 
+  /// Anti-doble-tap: el botón vive detrás de un `await` largo (escritura +
+  /// share sheet) y el diálogo ya se cerró, así que el segundo tap llegaría
+  /// sin ninguna señal visible.
+  bool _isGeneratingReport = false;
+
+  /// Escribe el reporte de diagnóstico `.md` y ofrece la hoja de compartir.
+  ///
+  /// Reusa `JsonExportDataSource.writeJsonFile`: el nombre es histórico, el
+  /// cuerpo escribe cualquier string utf8 y devuelve la ruta absoluta.
+  ///
+  /// [audit] llega ya calculada desde la apertura del diálogo: es la misma que
+  /// decide la visibilidad del botón, así que la tabla no puede contradecirla.
+  Future<void> _generateExtractionReport(
+    GameMode mode,
+    CaptureAudit audit,
+  ) async {
+    if (_isGeneratingReport) return;
+
+    // Entre la apertura del diálogo y este tap el usuario pudo retocar o
+    // limpiar la captura: el controller ya no tiene OCR para este modo.
+    final ocrText = uploadController.ocrTextFor(mode);
+    if (ocrText == null) {
+      _showWarning('No hay datos de captura para generar el reporte.');
+      return;
+    }
+
+    _isGeneratingReport = true;
+    try {
+      final now = DateTime.now();
+      final report = buildExtractionReport(
+        audit: audit,
+        ocrText: ocrText,
+        extractionLog: uploadController.getExtractionLog(mode),
+        validation: uploadController.getValidationResult(mode),
+        mode: mode,
+        generatedAt: now,
+        image: _readImageMetadata(uploadController.uploadedImages[mode]),
+      );
+
+      final path = await sl<JsonExportDataSource>().writeJsonFile(
+        extractionReportFileName(now),
+        report,
+      );
+
+      if (!mounted) return;
+
+      // Compartir primero y confirmar después: el feedback queda visible cuando
+      // el usuario vuelve de la hoja de compartir, no debajo de ella.
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(path)],
+          subject: 'Insight — Reporte de extracción',
+          text:
+              'Reporte de diagnóstico de extracción OCR generado por Insight.',
+        ),
+      );
+
+      if (mounted) _showSuccess('Reporte generado: $path');
+    } catch (e) {
+      if (mounted) _showWarning('No se pudo generar el reporte: $e');
+    } finally {
+      _isGeneratingReport = false;
+    }
+  }
+
+  /// Metadata best-effort de la imagen fuente. `null` ante cualquier fallo: una
+  /// captura ausente o ilegible degrada la sección de metadata, nunca el reporte.
+  ImageReportMetadata? _readImageMetadata(String? path) {
+    if (path == null) return null;
+    try {
+      final file = File(path);
+      final sizeBytes = file.statSync().size;
+      final decoded = decodeImage(file.readAsBytesSync());
+      if (decoded == null) return null;
+      return ImageReportMetadata(
+        path: path,
+        width: decoded.width,
+        height: decoded.height,
+        sizeBytes: sizeBytes,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   void retryImageCapture(GameMode mode) {
     uploadController.removeStats(mode);
     currentValidatingMode = null;
-    _showSuccess('Imagen eliminada. Vuelve a capturar para ${mode.fullDisplayName}.');
+    _showSuccess(
+      'Imagen eliminada. Vuelve a capturar para ${mode.fullDisplayName}.',
+    );
   }
 
   // ── Helpers de feedback ────────────────────────────────────────
@@ -292,7 +401,11 @@ mixin UploadStateHandlerMixin<T extends StatefulWidget> on State<T> {
   void _showWarning(String message) {
     if (!mounted) return;
     if (_useAwesome) {
-      DialogService.showWarning(context, message: message, title: '⚠️ Advertencia');
+      DialogService.showWarning(
+        context,
+        message: message,
+        title: '⚠️ Advertencia',
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
