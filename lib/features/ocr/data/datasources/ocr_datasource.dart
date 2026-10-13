@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image/image.dart';
@@ -87,6 +88,9 @@ class OcrDataSourceImpl implements OcrDataSource {
       final RecognizedText recognizedText = await textRecognizer.processImage(
         inputImage,
       );
+
+      // Diagnóstico: texto crudo para validar patrones del parser (debug only).
+      debugPrint('[OCR] ${recognizedText.text}');
 
       if (recognizedText.text.isEmpty) {
         throw const TextRecognitionFailure('No text found in image');
