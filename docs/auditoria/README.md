@@ -1,5 +1,9 @@
 # Auditoría técnica de Insight — Índice
 
+> ⚠️ **Este paquete está desactualizado.** Audita la rama `refactor/cleanup-and-parser-fixes` (HEAD `b9eef13`) del **2026-09-11**, no la rama actual.
+> La auditoría vigente es **[`07-auditoria-2026-10-03.md`](07-auditoria-2026-10-03.md)** (rama `feat/extraction-report`, HEAD `8f9fedd`).
+> Los documentos 01–06 se conservan como línea base y **sus hallazgos P0 fueron reconfirmados** por la auditoría nueva; consultala antes de implementar, porque corrige el alcance de varios de ellos y agrega hallazgos que acá no aparecen.
+
 > **Fecha:** 2026-09-11
 > **Rama auditada:** `refactor/cleanup-and-parser-fixes` (HEAD `b9eef13`)
 > **Alcance:** todo `lib/`, `test/`, configuración de plataforma (`android/`, `ios/`), `pubspec.yaml`, `analysis_options.yaml`
@@ -19,6 +23,7 @@ Este paquete está pensado como **documento de traspaso (handoff)**: cuando quie
 | `04-datos-persistencia-rendimiento.md` | Datos | shared_preferences, integridad, O(n²), serialización, import/export, OCR |
 | `05-calidad-tests-tooling-plataforma.md` | Calidad | Tests, deps, CI, lints, Android/iOS, deuda visible |
 | `06-plan-de-accion.md` | Plan | Backlog priorizado (P0–P3) con criterios de aceptación |
+| **[`07-auditoria-2026-10-03.md`](07-auditoria-2026-10-03.md)** | **Auditoría vigente** | Reconciliación con este paquete + 6 CRITICAL, 13 HIGH, 23 MEDIUM, plan por bloques, lista de lo que está correcto |
 
 Escala de severidad usada en todos los informes: **Crítica** (pérdida de datos / crash / rompe arquitectura) · **Alta** (bug funcional o deuda estructural relevante) · **Media** (deuda de mantenibilidad) · **Baja** (estilo / limpieza).
 
