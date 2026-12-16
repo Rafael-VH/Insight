@@ -88,12 +88,16 @@ class OcrDataSourceImpl implements OcrDataSource {
         inputImage,
       );
 
+      // REQ-6 — siempre la ruta original: alimenta la miniatura de la UI.
+      final result = OcrResultModel.fromRecognizedText(recognizedText, imagePath);
+
       if (recognizedText.text.isEmpty) {
-        throw const TextRecognitionFailure('No text found in image');
+        throw const TextRecognitionFailure(
+          'No text found in image',
+        );
       }
 
-      // REQ-6 — siempre la ruta original: alimenta la miniatura de la UI.
-      return OcrResultModel.fromRecognizedText(recognizedText, imagePath);
+      return result;
     } catch (e) {
       if (e is TextRecognitionFailure) {
         rethrow;

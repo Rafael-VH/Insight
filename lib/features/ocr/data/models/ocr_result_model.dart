@@ -9,28 +9,59 @@ class OcrResultModel extends OcrResult {
     required super.imagePath,
     required super.processedAt,
     required super.textBlocks,
+    required super.averageConfidence,
   });
 
   factory OcrResultModel.fromRecognizedText(RecognizedText recognizedText, String imagePath) {
-    final textBlocks = recognizedText.blocks.map((block) {
-      return entities.TextBlock(
-        text: block.text,
-        boundingBox: block.boundingBox,
-        lines: block.lines.map((line) {
-          return entities.TextLine(text: line.text, boundingBox: line.boundingBox);
-        }).toList(),
-      );
-    }).toList();
+    const double kMinBlockConfidence = 0.6;
 
-    final fullText = recognizedText.blocks
+    final textBlocks = <entities.TextBlock>[];
+    final allLineConfidences = <double>[];
+
+    for (final block in recognizedText.blocks) {
+      final blockLineConfidences = <double>[];
+      final lines = <entities.TextLine>[];
+
+      for (final line in block.lines) {
+        final lineConfidence = line.confidence ?? 0.0;
+        allLineConfidences.add(lineConfidence);
+        blockLineConfidences.add(lineConfidence);
+
+        lines.add(entities.TextLine(text: line.text, boundingBox: line.boundingBox));
+      }
+
+      // Filtrar bloques cuyo promedio de confianza de líneas esté bajo el umbral.
+      if (blockLineConfidences.isNotEmpty) {
+        final blockAvgConfidence =
+            blockLineConfidences.reduce((a, b) => a + b) / blockLineConfidences.length;
+        if (blockAvgConfidence < kMinBlockConfidence) {
+          continue;
+        }
+      }
+
+      textBlocks.add(
+        entities.TextBlock(
+          text: block.text,
+          boundingBox: block.boundingBox,
+          lines: lines,
+        ),
+      );
+    }
+
+    final fullText = textBlocks
         .map((block) => block.lines.map((line) => line.text).join('\n'))
         .join('\n');
+
+    final averageConfidence = allLineConfidences.isEmpty
+        ? 0.0
+        : allLineConfidences.reduce((a, b) => a + b) / allLineConfidences.length;
 
     return OcrResultModel(
       recognizedText: fullText,
       imagePath: imagePath,
       processedAt: DateTime.now(),
       textBlocks: textBlocks,
+      averageConfidence: averageConfidence,
     );
   }
 }
