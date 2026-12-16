@@ -52,3 +52,6 @@ app.*.map.json
 
 # Evidencia regenerable de los diagramas (ver docs/diagramas/README.md)
 docs/diagramas/**/*.visual-check.*
+
+# Configuración local del agente (no rastrear)
+AGENTS.md
