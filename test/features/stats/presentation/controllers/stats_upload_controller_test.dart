@@ -198,21 +198,21 @@ void main() {
     group('createCollection', () {
       test('retorna StatsCollection sin stats cuando no hay datos', () {
         final collection = controller.createCollection();
-        expect(collection.hasAnyStats, isFalse);
+        expect(collection!.hasAnyStats, isFalse);
       });
 
       test('retorna StatsCollection con totalStats cuando se procesó', () {
         controller.startProcessing(GameMode.total);
         controller.handleOcrSuccessWithDiagnostics(_sampleOcrText, '/fake/path.png');
         final collection = controller.createCollection();
-        expect(collection.totalStats, isNotNull);
-        expect(collection.totalStats!.mode, equals(GameMode.total));
+        expect(collection!.totalStats, isNotNull);
+        expect(collection!.totalStats!.mode, equals(GameMode.total));
       });
 
       test('createdAt es reciente', () {
         final before = DateTime.now().subtract(const Duration(seconds: 1));
         final collection = controller.createCollection();
-        expect(collection.createdAt.isAfter(before), isTrue);
+        expect(collection!.createdAt.isAfter(before), isTrue);
       });
     });
 

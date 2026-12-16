@@ -61,6 +61,11 @@ class _UploadScreenState extends State<UploadScreen> with UploadStateHandlerMixi
   void initState() {
     super.initState();
     _controller = StatsUploadController(uploadType: widget.uploadType);
+    _controller.addListener(() {
+      if (_controller.isSaving != _isSaving) {
+        setState(() => _isSaving = _controller.isSaving);
+      }
+    });
   }
 
   @override

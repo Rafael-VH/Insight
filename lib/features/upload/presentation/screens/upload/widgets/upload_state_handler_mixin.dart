@@ -215,7 +215,7 @@ mixin UploadStateHandlerMixin<T extends StatefulWidget> on State<T> {
 
     final collection = uploadController.createCollection();
 
-    if (!collection.hasAnyStats) {
+    if (collection == null || !collection.hasAnyStats) {
       DialogService.showError(
         context,
         title: 'Sin Estadísticas',

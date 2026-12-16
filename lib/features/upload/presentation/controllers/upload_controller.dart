@@ -41,6 +41,9 @@ class StatsUploadController extends ChangeNotifier {
   GameMode? _lastProcessedMode;
 
   bool _isDisposed = false;
+  bool _isSaving = false;
+
+  bool get isSaving => _isSaving;
 
   StatsUploadController({required this.uploadType}) {
     _initializeState();
@@ -195,16 +198,26 @@ class StatsUploadController extends ChangeNotifier {
     notifyListeners();
   }
 
-  StatsCollection createCollection() {
+  StatsCollection? createCollection() {
     _assertNotDisposed();
 
-    return StatsCollection(
-      totalStats: _parsedStats[GameMode.total],
-      rankedStats: _parsedStats[GameMode.ranked],
-      classicStats: _parsedStats[GameMode.classic],
-      brawlStats: _parsedStats[GameMode.brawl],
-      createdAt: DateTime.now(),
-    );
+    if (_isSaving) return null;
+
+    _isSaving = true;
+    notifyListeners();
+
+    try {
+      return StatsCollection(
+        totalStats: _parsedStats[GameMode.total],
+        rankedStats: _parsedStats[GameMode.ranked],
+        classicStats: _parsedStats[GameMode.classic],
+        brawlStats: _parsedStats[GameMode.brawl],
+        createdAt: DateTime.now(),
+      );
+    } finally {
+      _isSaving = false;
+      notifyListeners();
+    }
   }
 
   String getSuccessMessage(GameMode mode) {

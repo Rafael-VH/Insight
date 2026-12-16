@@ -18,6 +18,12 @@ abstract class LocalStorageDataSource {
 
 class LocalStorageDataSourceImpl implements LocalStorageDataSource {
   static const String _collectionsKey = 'stats_collections';
+
+  /// Ventana de tolerancia (ms) para detectar duplicados por doble clic rápido.
+  /// Si existe una colección creada dentro de esta ventana, se actualiza en
+  /// lugar de agregar una nueva.
+  static const int _duplicateWindowMs = 2000;
+
   final SharedPreferences sharedPreferences;
 
   LocalStorageDataSourceImpl({required this.sharedPreferences});
@@ -33,12 +39,16 @@ class LocalStorageDataSourceImpl implements LocalStorageDataSource {
         collections = [];
       }
 
-      final exactDuplicateIndex = collections.indexWhere(
-        (c) => c.createdAt.millisecondsSinceEpoch == collection.createdAt.millisecondsSinceEpoch,
+      final duplicateIndex = collections.indexWhere(
+        (c) =>
+            (c.createdAt.millisecondsSinceEpoch -
+                    collection.createdAt.millisecondsSinceEpoch)
+                .abs() <=
+            _duplicateWindowMs,
       );
 
-      if (exactDuplicateIndex != -1) {
-        collections[exactDuplicateIndex] = collection;
+      if (duplicateIndex != -1) {
+        collections[duplicateIndex] = collection;
       } else {
         collections.add(collection);
       }
