@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Insight necesita acceso a la cámara para capturar capturas de pantalla de Mobile Legends y extraer estadísticas mediante OCR.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Insight necesita acceso a la galería para seleccionar capturas de pantalla y extraer estadísticas mediante OCR.</string>
 </dict>
 </plist>
