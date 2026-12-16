@@ -263,10 +263,10 @@ class _CompiledPatterns {
 }
 
 class StatsParser {
-  static final List<String> _extractionLog = [];
-  static final Map<String, dynamic> _rawMatches = {};
+  final List<String> _extractionLog = [];
+  final Map<String, dynamic> _rawMatches = {};
 
-  static PlayerPerformance? parseStats(String text, GameMode mode) {
+  PlayerPerformance? parseStats(String text, GameMode mode) {
     if (text.isEmpty) return null;
 
     final stats = parseFromText(text);
@@ -275,7 +275,7 @@ class StatsParser {
     return stats.copyWith(mode: mode);
   }
 
-  static ParseResult parseStatsWithDiagnostics(String text, GameMode mode) {
+  ParseResult parseStatsWithDiagnostics(String text, GameMode mode) {
     _extractionLog.clear();
     _rawMatches.clear();
 
@@ -308,11 +308,11 @@ class StatsParser {
     );
   }
 
-  static PlayerPerformance? parseFromText(String text) {
+  PlayerPerformance? parseFromText(String text) {
     return _parseFromTextWithLogging(text);
   }
 
-  static PlayerPerformance? _parseFromTextWithLogging(String text) {
+  PlayerPerformance? _parseFromTextWithLogging(String text) {
     if (text.isEmpty) return null;
 
     try {
@@ -511,7 +511,7 @@ class StatsParser {
     }
   }
 
-  static double _extractWinRateWithValidation(String text) {
+  double _extractWinRateWithValidation(String text) {
     _log('\n🔍 [WIN RATE] Estrategia: Buscar TODOS los % y validar por rango');
 
     final allPercentages = <double>[];
@@ -558,7 +558,7 @@ class StatsParser {
     return winRate;
   }
 
-  static double _extractWithPatterns(
+  double _extractWithPatterns(
     String text,
     List<RegExp> patterns,
     String fieldName, {
@@ -596,7 +596,7 @@ class StatsParser {
     return 0.0;
   }
 
-  static GameMode _detectGameMode(String text) {
+  GameMode _detectGameMode(String text) {
     final lowerText = text.toLowerCase();
 
     if (lowerText.contains('clasificatoria') || lowerText.contains('ranked')) {
@@ -619,12 +619,12 @@ class StatsParser {
 
   // Logs internos: se almacenan en memoria y se imprimen en consola
   // para facilitar el diagnóstico de campos que no se extraen correctamente.
-  static void _log(String message) {
+  void _log(String message) {
     _extractionLog.add(message);
     print('[StatsParser] $message');
   }
 
-  static List<StatField> getFieldsForVerification(PlayerPerformance stats) {
+  List<StatField> getFieldsForVerification(PlayerPerformance stats) {
     return [
       StatField('Partidas Totales', stats.totalGames.toString()),
       StatField('Tasa de Victorias', '${stats.winRate}%'),
@@ -651,11 +651,11 @@ class StatsParser {
     ];
   }
 
-  static List<String> getExtractionLog() {
+  List<String> getExtractionLog() {
     return [..._extractionLog];
   }
 
-  static void clearLog() {
+  void clearLog() {
     _extractionLog.clear();
     _rawMatches.clear();
   }

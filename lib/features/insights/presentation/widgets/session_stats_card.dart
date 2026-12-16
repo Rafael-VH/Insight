@@ -11,7 +11,7 @@ class SessionStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fields = StatsParser.getFieldsForVerification(stats);
+    final fields = StatsParser().getFieldsForVerification(stats);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Card(

@@ -120,9 +120,10 @@ class StatsUploadController extends ChangeNotifier {
     }
 
     try {
-      StatsParser.clearLog();
+      final parser = StatsParser();
+      parser.clearLog();
 
-      final parseResult = StatsParser.parseStatsWithDiagnostics(text, mode);
+      final parseResult = parser.parseStatsWithDiagnostics(text, mode);
 
       ValidationResult? validation;
       if (parseResult.stats != null) {
