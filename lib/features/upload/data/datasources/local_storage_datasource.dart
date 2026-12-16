@@ -85,12 +85,12 @@ class LocalStorageDataSourceImpl implements LocalStorageDataSource {
       try {
         decoded = json.decode(jsonString);
       } catch (e) {
-        await sharedPreferences.remove(_collectionsKey);
+        await _saveCorruptBackup(jsonString);
         return [];
       }
 
       if (decoded is! List) {
-        await sharedPreferences.remove(_collectionsKey);
+        await _saveCorruptBackup(jsonString);
         return [];
       }
 
@@ -242,5 +242,10 @@ class LocalStorageDataSourceImpl implements LocalStorageDataSource {
     } catch (e) {
       throw FileSystemFailure('Error loading collection by date: ${e.toString()}');
     }
+  }
+
+  Future<void> _saveCorruptBackup(String jsonString) async {
+    final backupKey = '$_collectionsKey.corrupt_${DateTime.now().millisecondsSinceEpoch}';
+    await sharedPreferences.setString(backupKey, jsonString);
   }
 }
