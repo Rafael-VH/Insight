@@ -250,7 +250,11 @@ class OcrDataSourceImpl implements OcrDataSource {
 
         if (recognizedText.text.isNotEmpty) {
           // REQ-6 — siempre la ruta original: alimenta la miniatura de la UI.
-          result = OcrResultModel.fromRecognizedText(recognizedText, imagePath);
+          // REQ-8 — aplicar corrección numérica de OCR a campos reconocidos.
+          result = OcrResultModel.fromRecognizedTextWithCorrection(
+            recognizedText,
+            imagePath,
+          );
           break;
         }
         // Texto vacío: probar la siguiente estrategia.
