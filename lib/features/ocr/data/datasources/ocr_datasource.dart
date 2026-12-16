@@ -231,54 +231,67 @@ class OcrDataSourceImpl implements OcrDataSource {
 
   @override
   Future<OcrResult> recognizeText(String imagePath) async {
-    final (inputImage, upscaledTemp) = await _prepareInputImage(imagePath);
-    try {
-      final RecognizedText recognizedText = await textRecognizer.processImage(
-        inputImage,
-      );
+    // Pipeline de reintentos: hasta 3 estrategias de preprocesado.
+    // Si el reconocedor lanza excepción en un intento, se propaga como
+    // TextRecognitionFailure sin seguir con más intentos. Solo se reintenta
+    // cuando el texto reconocido está vacío.
+    final strategies = <Future<(InputImage, File?)> Function(String)>[
+      _prepareInputImageAdvanced,   // Intento 1: preprocesado avanzado
+      _prepareInputImageSimple,     // Intento 2: upscale bicúbico 2x
+      _prepareInputImageOriginal,   // Intento 3: archivo original
+    ];
 
-      // REQ-6 — siempre la ruta original: alimenta la miniatura de la UI.
-      final result = OcrResultModel.fromRecognizedText(recognizedText, imagePath);
+    OcrResult? result;
+    for (int i = 0; i < strategies.length; i++) {
+      final (inputImage, upscaledTemp) = await strategies[i](imagePath);
+      try {
+        final RecognizedText recognizedText =
+            await textRecognizer.processImage(inputImage);
 
-      if (recognizedText.text.isEmpty) {
-        throw const TextRecognitionFailure(
-          'No text found in image',
+        if (recognizedText.text.isNotEmpty) {
+          // REQ-6 — siempre la ruta original: alimenta la miniatura de la UI.
+          result = OcrResultModel.fromRecognizedText(recognizedText, imagePath);
+          break;
+        }
+        // Texto vacío: probar la siguiente estrategia.
+      } catch (e) {
+        // Excepción del reconocedor: propagar como TextRecognitionFailure
+        // sin seguir con más intentos.
+        throw TextRecognitionFailure(
+          'Failed to recognize text: ${e.toString()}',
         );
-      }
-
-      return result;
-    } catch (e) {
-      if (e is TextRecognitionFailure) {
-        rethrow;
-      }
-      throw TextRecognitionFailure('Failed to recognize text: ${e.toString()}');
-    } finally {
-      // `InputImage.fromFile` sólo guarda la ruta; Android la resuelve dentro
-      // de processImage, así que borrar justo después sería una carrera real.
-      // El borrado va en su propio try/catch para que un fallo al eliminar no
-      // se etiquete como TextRecognitionFailure.
-      final File? temp = upscaledTemp;
-      if (temp != null) {
-        try {
-          await temp.delete();
-        } catch (_) {
-          // Mejor esfuerzo: getTemporaryDirectory() se purga solo.
+      } finally {
+        // Borrar archivo temporal si se creó.
+        final File? temp = upscaledTemp;
+        if (temp != null) {
+          try {
+            await temp.delete();
+          } catch (_) {
+            // Mejor esfuerzo.
+          }
         }
       }
     }
+
+    if (result == null) {
+      throw const TextRecognitionFailure(
+        'No text found in image after all OCR attempts',
+      );
+    }
+
+    return result;
   }
 
-  /// Prepara la imagen que se le entrega a ML Kit y devuelve, junto con ella,
-  /// el PNG temporal a eliminar (o `null` si se entrega el archivo original).
-  ///
-  /// REQ-1/2/3: escala 2x bicúbica cuando el lado corto queda bajo 800, con la
-  /// orientación EXIF ya horneada. REQ-7: preprocesado avanzado (grises, ruido,
-  /// contraste, binarización) con fallback graceful al preprocesado simple y
-  /// al archivo original. REQ-4: el resultado se materializa como PNG temporal
-  /// porque `InputImage.fromFile` sólo acepta rutas en disco
-  /// (`fromBytes` es para buffers crudos NV21/YV12). REQ-5: cualquier fallo
-  /// degrada al archivo original, nunca se propaga.
-  Future<(InputImage, File?)> _prepareInputImage(String imagePath) async {
+  /// Prepara la imagen que se le entrega a ML Kit usando el archivo original
+  /// sin preprocesado. Devuelve el archivo original y `null` (no hay temp).
+  Future<(InputImage, File?)> _prepareInputImageOriginal(String imagePath) async {
+    return (InputImage.fromFile(File(imagePath)), null);
+  }
+
+  /// Prepara la imagen que se le entrega a ML Kit usando solo upscale
+  /// bicúbico 2x (preprocesado simple). Devuelve el PNG temporal y el temp
+  /// para eliminar, o el archivo original si falla el preprocesado.
+  Future<(InputImage, File?)> _prepareInputImageSimple(String imagePath) async {
     Uint8List? bytes;
     try {
       bytes = await File(imagePath).readAsBytes();
@@ -286,12 +299,47 @@ class OcrDataSourceImpl implements OcrDataSource {
       bytes = null;
     }
 
-    // Si no se pudieron leer los bytes, usar el archivo original directamente.
     if (bytes == null) {
       return (InputImage.fromFile(File(imagePath)), null);
     }
 
-    // Intento 1: preprocesado avanzado con filtros.
+    Uint8List? upscaled;
+    try {
+      upscaled = preprocessImageForOcr(bytes);
+    } catch (_) {
+      upscaled = null;
+    }
+
+    if (upscaled == null) {
+      return (InputImage.fromFile(File(imagePath)), null);
+    }
+
+    final Directory dir = await getTemporaryDirectory();
+    final File temp = File(
+      '${dir.path}/ocr_upscale_${DateTime.now().microsecondsSinceEpoch}.png',
+    );
+    await temp.writeAsBytes(upscaled, flush: true);
+    return (InputImage.fromFile(temp), temp);
+  }
+
+  /// Prepara la imagen que se le entrega a ML Kit usando preprocesado
+  /// avanzado (grises, ruido, contraste, binarización + upscale bicúbico 2x).
+  /// Devuelve el PNG temporal y el temp para eliminar, o el archivo original
+  /// si falla el preprocesado.
+  Future<(InputImage, File?)> _prepareInputImageAdvanced(
+    String imagePath,
+  ) async {
+    Uint8List? bytes;
+    try {
+      bytes = await File(imagePath).readAsBytes();
+    } catch (_) {
+      bytes = null;
+    }
+
+    if (bytes == null) {
+      return (InputImage.fromFile(File(imagePath)), null);
+    }
+
     Uint8List? upscaled;
     try {
       upscaled = preprocessImageForOcrAdvanced(bytes);
@@ -299,22 +347,11 @@ class OcrDataSourceImpl implements OcrDataSource {
       upscaled = null;
     }
 
-    // Intento 2: preprocesado simple (upscale bicúbico 2x solo).
-    if (upscaled == null) {
-      try {
-        upscaled = preprocessImageForOcr(bytes);
-      } catch (_) {
-        upscaled = null;
-      }
-    }
-
-    // Intento 3: usar archivo original sin preprocesar.
     if (upscaled == null) {
       return (InputImage.fromFile(File(imagePath)), null);
     }
 
     final Directory dir = await getTemporaryDirectory();
-    // Nombre único por ejecución: dos OCR solapados no pueden pisarse.
     final File temp = File(
       '${dir.path}/ocr_upscale_${DateTime.now().microsecondsSinceEpoch}.png',
     );
