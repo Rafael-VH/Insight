@@ -36,7 +36,9 @@ Uint8List? preprocessImageForOcr(Uint8List bytes) {
   // rotada se escala de costado.
   final upright = bakeOrientation(decoded);
 
-  if (!shouldUpscaleForOcr(upright.width, upright.height)) return null;
+  if (!shouldUpscaleForOcr(upright.width, upright.height)) {
+    return null;
+  }
 
   // REQ-2 — el filtro por defecto de copyResize es `nearest`; se exige bicúbico.
   return encodePng(
@@ -62,7 +64,9 @@ Uint8List? preprocessImageForOcrAdvanced(Uint8List bytes) {
 
   // Hornear orientación EXIF antes de cualquier transformación.
   final upright = bakeOrientation(decoded);
-  if (!shouldUpscaleForOcr(upright.width, upright.height)) return null;
+  if (!shouldUpscaleForOcr(upright.width, upright.height)) {
+    return null;
+  }
 
   // 1. Escala de grises: elimina información de color irrelevante.
   final grayImage = grayscale(upright);
