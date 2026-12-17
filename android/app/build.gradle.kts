@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.rafaelvilla.insight"
+        applicationId = "app.rexthar.insight"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -30,10 +30,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            val propsFile = rootProject.file("signing.properties")
+            if (propsFile.exists()) {
+                val props = Properties()
+                propsFile.inputStream().use { props.load(it) }
+                storeFile = rootProject.file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // APK release sin firma propia para pruebas en dispositivos físicos.
-            // Firmar con claves de producción antes de publicar en tiendas de aplicaciones.
+            signingConfig = signingConfigs.getByName("release")
             // R8 fails on google_mlkit_text_recognition: the plugin references the
             // Chinese/Japanese/Korean/Devanagari recognizers but only `text-recognition`
             // (Latin) is included. Disable shrinking instead of bundling unused models.

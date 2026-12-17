@@ -55,3 +55,7 @@ docs/diagramas/**/*.visual-check.*
 
 # Configuración local del agente (no rastrear)
 AGENTS.md
+
+# Firma de la aplicación (no commitear claves de firma)
+firma/
+signing.properties
