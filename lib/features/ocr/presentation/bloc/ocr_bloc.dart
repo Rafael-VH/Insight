@@ -17,13 +17,26 @@ class OcrBloc extends Bloc<OcrEvent, OcrState> {
   }
 
   Future<void> _onProcessImage(ProcessImageEvent event, Emitter<OcrState> emit) async {
-    emit(OcrLoading());
+    // Paso 1: Seleccionando imagen
+    emit(OcrPickingImage());
+    await Future.delayed(const Duration(milliseconds: 400));
 
+    // Paso 2: Preprocesando imagen
+    emit(OcrPreprocessing());
+    await Future.delayed(const Duration(milliseconds: 400));
+
+    // Paso 3: Reconociendo texto con ML Kit
+    emit(OcrRecognizing());
     final result = await pickImageAndRecognizeText(ImageSourceParams(source: event.source));
 
     result.fold(
       (failure) => emit(OcrError(failure.message)),
-      (ocrResult) => emit(OcrSuccess(ocrResult)),
+      (ocrResult) async {
+        // Paso 4: Parseando estadísticas
+        emit(OcrParsing());
+        await Future.delayed(const Duration(milliseconds: 200));
+        emit(OcrSuccess(ocrResult));
+      },
     );
   }
 

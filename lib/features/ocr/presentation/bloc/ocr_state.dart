@@ -12,6 +12,18 @@ class OcrInitial extends OcrState {}
 
 class OcrLoading extends OcrState {}
 
+/// Seleccionando imagen de cámara o galería.
+class OcrPickingImage extends OcrState {}
+
+/// Preprocesando imagen (grises, ruido, contraste, binarización, upscale).
+class OcrPreprocessing extends OcrState {}
+
+/// Reconociendo texto con ML Kit.
+class OcrRecognizing extends OcrState {}
+
+/// Parseando estadísticas de Mobile Legends.
+class OcrParsing extends OcrState {}
+
 class OcrSuccess extends OcrState {
   final OcrResult result;
 
