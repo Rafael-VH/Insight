@@ -16,6 +16,8 @@
 
 Insight es una aplicación móvil 100 % offline que utiliza OCR (Reconocimiento Óptico de Caracteres) para escanear las pantallas de estadísticas de Mobile Legends, extraer automáticamente todos los datos numéricos y construir un historial de rendimiento detallado — sin necesidad de escribir nada a mano.
 
+[🇺🇸 Versión en inglés](README_EN.md)
+
 </div>
 
 ---
@@ -264,5 +266,7 @@ Este proyecto está bajo la licencia **MIT**. Consulta el archivo [`LICENSE`](LI
 **Hecho con ❤️ para la comunidad de Mobile Legends**
 
 [⭐ Dame una estrella](https://github.com/rafae/Insight/stargazers) | [🍴 Haz un fork](https://github.com/rafae/Insight/fork)
+
+[🇺🇸 English version](README_EN.md)
 
 </div>
