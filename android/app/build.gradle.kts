@@ -17,7 +17,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    compilerOptions {
+    kotlinOptions {
         jvmTarget = "11"
     }
 
