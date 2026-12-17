@@ -32,9 +32,8 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // APK release sin firma propia para pruebas en dispositivos físicos.
+            // Firmar con claves de producción antes de publicar en tiendas de aplicaciones.
             // R8 fails on google_mlkit_text_recognition: the plugin references the
             // Chinese/Japanese/Korean/Devanagari recognizers but only `text-recognition`
             // (Latin) is included. Disable shrinking instead of bundling unused models.
