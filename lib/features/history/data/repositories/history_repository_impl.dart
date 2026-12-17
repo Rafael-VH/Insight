@@ -204,22 +204,29 @@ class HistoryRepositoryImpl implements HistoryRepository {
         await localDataSource.clearAllStats();
       }
 
-      final existing = replaceExisting
+      // Cargar existentes UNA SOLA VEZ antes del bucle para evitar O(n²).
+      final existingTimestamps = replaceExisting
           ? <int>{}
           : (await localDataSource.getAllStatsCollections())
                 .map((c) => c.createdAt.millisecondsSinceEpoch)
                 .toSet();
 
-      int savedCount = 0;
+      // Filtrar solo las colecciones nuevas (no duplicadas por timestamp).
+      final newCollections = <StatsCollection>[];
       for (final collection in collections) {
         final ts = collection.createdAt.millisecondsSinceEpoch;
-        if (!existing.contains(ts)) {
-          await localDataSource.saveStatsCollection(collection);
-          existing.add(ts);
-          savedCount++;
+        if (!existingTimestamps.contains(ts)) {
+          newCollections.add(collection);
+          existingTimestamps.add(ts);
         }
       }
-      return Right(savedCount);
+
+      // Guardar todas las nuevas de una sola vez para evitar lecturas repetidas.
+      if (newCollections.isNotEmpty) {
+        await localDataSource.saveCollectionsBatch(newCollections);
+      }
+
+      return Right(newCollections.length);
     } on FileSystemFailure catch (e) {
       return Left(FileSystemFailure(e.message));
     } catch (e) {

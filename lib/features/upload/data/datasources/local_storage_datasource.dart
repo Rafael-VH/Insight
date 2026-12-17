@@ -14,6 +14,10 @@ abstract class LocalStorageDataSource {
 
   Future<void> updateStatsCollectionName(DateTime createdAt, String newName);
   Future<StatsCollection?> getStatsCollectionByDate(DateTime createdAt);
+
+  /// Guarda múltiples colecciones de una sola vez para evitar lecturas
+  /// repetidas de SharedPreferences (evita O(n²)).
+  Future<void> saveCollectionsBatch(List<StatsCollection> collections);
 }
 
 class LocalStorageDataSourceImpl implements LocalStorageDataSource {
@@ -233,6 +237,38 @@ class LocalStorageDataSourceImpl implements LocalStorageDataSource {
         rethrow;
       }
       throw FileSystemFailure('Error updating collection name: ${e.toString()}');
+    }
+  }
+
+  /// Guarda múltiples colecciones de una sola vez para evitar lecturas
+  /// repetidas de SharedPreferences (evita O(n²)).
+  @override
+  Future<void> saveCollectionsBatch(List<StatsCollection> collections) async {
+    try {
+      final jsonList = collections.map((c) {
+        final model = StatsCollectionModel(
+          totalStats: c.totalStats,
+          rankedStats: c.rankedStats,
+          classicStats: c.classicStats,
+          brawlStats: c.brawlStats,
+          createdAt: c.createdAt,
+          name: c.name,
+        );
+        return model.toJson();
+      }).toList();
+
+      final jsonString = json.encode(jsonList);
+
+      final success = await sharedPreferences.setString(_collectionsKey, jsonString);
+
+      if (!success) {
+        throw const FileSystemFailure('Failed to save stats collections batch');
+      }
+    } catch (e) {
+      if (e is FileSystemFailure) {
+        rethrow;
+      }
+      throw FileSystemFailure('Error saving stats collections batch: ${e.toString()}');
     }
   }
 
