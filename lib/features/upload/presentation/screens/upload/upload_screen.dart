@@ -240,38 +240,43 @@ class _SaveFab extends StatelessWidget {
                   ),
                 ],
         ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            onTap: isSaving ? null : onSave,
+        child: Semantics(
+          label: _label,
+          button: true,
+          enabled: !isSaving,
+          child: Material(
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (isSaving)
-                    SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: colorScheme.onSurface.withValues(alpha: 0.4),
+            child: InkWell(
+              onTap: isSaving ? null : onSave,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (isSaving)
+                      SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colorScheme.onSurface.withValues(alpha: 0.4),
+                        ),
+                      )
+                    else
+                      Icon(_icon, color: Colors.white, size: 20),
+                    const SizedBox(width: 10),
+                    Text(
+                      _label,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: isSaving ? colorScheme.onSurface.withValues(alpha: 0.4) : Colors.white,
                       ),
-                    )
-                  else
-                    Icon(_icon, color: Colors.white, size: 20),
-                  const SizedBox(width: 10),
-                  Text(
-                    _label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: isSaving ? colorScheme.onSurface.withValues(alpha: 0.4) : Colors.white,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
