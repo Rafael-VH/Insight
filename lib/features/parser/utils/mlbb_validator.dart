@@ -151,6 +151,10 @@ class StatsValidator {
     // Un perfil es válido si tiene al menos las estadísticas críticas
     final isValid = missingFields.isEmpty;
 
+    // Validación cruzada de campos (coherencia entre estadísticas)
+    final crossFieldWarnings = _validateConsistency(stats);
+    warningFields.addAll(crossFieldWarnings);
+
     return ValidationResult(
       isValid: isValid,
       missingFields: missingFields,
@@ -261,5 +265,57 @@ class StatsValidator {
     }
 
     return buffer.toString();
+  }
+
+  /// Validación cruzada de campos para detectar inconsistencias.
+  /// Retorna advertencias sobre campos que no tienen sentido juntos.
+  static List<String> _validateConsistency(PlayerPerformance stats) {
+    final warnings = <String>[];
+
+    // Si no hay partidas jugadas, ningún campo de conteo debería tener valor > 0
+    if (stats.totalGames == 0) {
+      final countFields = <String, int>{
+        'Asesinatos Máx.': stats.maxKills,
+        'Asistencias Máx.': stats.maxAssists,
+        'Racha de Victorias Máx.': stats.maxWinningStreak,
+        'Primera Sangre': stats.firstBlood,
+        'Daño Causado Máx./min': stats.maxDamageDealt,
+        'Daño Tomado Máx./min': stats.maxDamageTaken,
+        'Oro Máx./min': stats.maxGold,
+        'Legendario': stats.legendary,
+        'Savage': stats.savage,
+        'Maniac': stats.maniac,
+        'Asesinato Triple': stats.tripleKill,
+        'Asesinato Doble': stats.doubleKill,
+        'MVP Perdedor': stats.mvpLoss,
+      };
+
+      for (final entry in countFields.entries) {
+        if (entry.value > 0) {
+          warnings.add(
+              '${entry.key} > 0 sin partidas jugadas (totalGames = 0)');
+        }
+      }
+
+      // Si no hay partidas, KDA y teamFight deberían ser 0
+      if (stats.kda > 0) {
+        warnings.add('KDA > 0 sin partidas jugadas (totalGames = 0)');
+      }
+      if (stats.teamFightParticipation > 0) {
+        warnings.add('Participación en Equipo > 0 sin partidas jugadas');
+      }
+    }
+
+    // Si hay winRate > 0, debería haber partidas jugadas
+    if (stats.winRate > 0 && stats.totalGames == 0) {
+      warnings.add('Tasa de Victorias > 0 sin partidas jugadas');
+    }
+
+    // Si hay kills > 0, debería haber partidas
+    if (stats.maxKills > 0 && stats.totalGames == 0) {
+      warnings.add('Asesinatos Máx. > 0 sin partidas jugadas');
+    }
+
+    return warnings;
   }
 }
