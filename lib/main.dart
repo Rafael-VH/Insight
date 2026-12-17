@@ -2,7 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:insight/core/injection/injection_container.dart' as di;
+import 'package:insight/l10n/app_localizations.dart';
 import 'package:insight/core/router/app_router.dart';
 import 'package:insight/core/presentation/splash/splash_screen.dart';
 import 'package:insight/features/history/presentation/bloc/history_bloc.dart';
@@ -112,6 +115,16 @@ class MyApp extends StatelessWidget {
               routerConfig: appRouter,
               debugShowCheckedModeBanner: false,
               title: 'Insight',
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [
+                Locale('es'),
+                Locale('en'),
+              ],
               theme: ThemeConfig.buildLightTheme(themeState.currentTheme),
               darkTheme: ThemeConfig.buildDarkTheme(themeState.currentTheme),
               themeMode: themeState.themeMode.flutterThemeMode,
@@ -122,6 +135,16 @@ class MyApp extends StatelessWidget {
             routerConfig: appRouter,
             debugShowCheckedModeBanner: false,
             title: 'Insight',
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('es'),
+              Locale('en'),
+            ],
             theme: ThemeData.light(useMaterial3: true),
           );
         },
