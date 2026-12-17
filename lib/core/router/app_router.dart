@@ -3,7 +3,7 @@ import 'package:insight/features/history/presentation/screens/history_screen.dar
 import 'package:insight/features/insights/presentation/screens/details/session_detail_screen.dart';
 import 'package:insight/features/navigation/presentation/screens/main_screen.dart';
 import 'package:insight/features/settings/presentation/screens/settings_screen.dart';
-import 'package:insight/features/upload/domain/entities/upload_mode.dart';
+import 'package:insight/features/upload/domain/entities/upload_type.dart';
 import 'package:insight/features/upload/presentation/screens/home/upload_home_screen.dart';
 import 'package:insight/features/upload/presentation/screens/upload/upload_screen.dart';
 

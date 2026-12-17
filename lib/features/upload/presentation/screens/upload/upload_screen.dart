@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insight/features/parser/domain/entities/game_mode.dart';
 import 'package:insight/features/ocr/domain/entities/ocr_image_source.dart';
-import 'package:insight/features/upload/domain/entities/upload_mode.dart';
+import 'package:insight/features/upload/domain/entities/upload_type.dart';
 import 'package:insight/features/ocr/presentation/bloc/ocr_bloc.dart';
 import 'package:insight/features/ocr/presentation/bloc/ocr_event.dart';
 import 'package:insight/features/ocr/presentation/bloc/ocr_state.dart';

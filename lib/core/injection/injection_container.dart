@@ -40,7 +40,7 @@ import 'package:insight/features/ocr/domain/repositories/ocr_repository.dart';
 import 'package:insight/features/settings/domain/repositories/app_theme_repository.dart';
 import 'package:insight/core/usecases/copy_to_clipboard.dart';
 import 'package:insight/features/ocr/domain/usecases/recognize_image_text.dart';
-import 'package:insight/features/upload/domain/usecases/save_game_session.dart';
+import 'package:insight/features/upload/domain/usecases/save_stats_collection.dart';
 
 // ── Stats — Presentation ──────────────────────────────────────────
 import 'package:insight/features/ocr/presentation/bloc/ocr_bloc.dart';

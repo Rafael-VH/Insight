@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:insight/features/upload/domain/entities/upload_mode.dart';
+import 'package:insight/features/upload/domain/entities/upload_type.dart';
 
 class UploadHomeScreen extends StatelessWidget {
   const UploadHomeScreen({super.key});
