@@ -263,6 +263,20 @@ This project is under the **MIT** license. See the [`LICENSE`](LICENSE) file for
 
 ---
 
+## 📌 Versioning
+
+Insight uses the `MAJOR.MINOR.PATCH` format (example `1.0.0`):
+
+| Number | Name | When to increment | Example |
+| :--- | :--- | :--- | :--- |
+| **1** | MAJOR | Stable and functional main version. Only for important stable versions. | `1.0.0` |
+| **1** | MINOR | Important changes: bug fixes, new features, or changes affecting one or more modules. | `1.1.0` |
+| **1** | PATCH | Minor changes with little impact: small fixes, variable name changes, refactors without functional impact. | `1.1.1` |
+
+The `build number` (after the `+` in `pubspec.yaml`) is incremented on each build to distinguish internal builds.
+
+---
+
 <div align="center">
 
 **Made with ❤️ for the Mobile Legends community**
