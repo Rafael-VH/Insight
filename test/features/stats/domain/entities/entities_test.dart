@@ -34,9 +34,6 @@ PlayerPerformance _buildPlayerStats({
     heroDamagePerMin: 3000,
     deathsPerGame: 2.0,
     towerDamagePerGame: 1000,
-    oroMaxMin: 1100,
-    danoTomadoMaxMin: 12000,
-    danoCausadoMaxMin: 9000,
   );
 }
 

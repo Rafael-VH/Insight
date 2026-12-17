@@ -502,9 +502,6 @@ class StatsParser {
         heroDamagePerMin: heroDamagePerMin,
         deathsPerGame: deathsPerGame,
         towerDamagePerGame: towerDamagePerGame,
-        oroMaxMin: maxGold,
-        danoTomadoMaxMin: maxDamageTaken,
-        danoCausadoMaxMin: maxDamageDealt,
       );
     } catch (e) {
       _log('ERROR FATAL: $e');

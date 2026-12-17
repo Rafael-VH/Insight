@@ -53,9 +53,6 @@ PlayerPerformance _buildStats({
     maxDamageDealt: maxDamageDealt,
     maxDamageTaken: maxDamageTaken,
     maxGold: maxGold,
-    oroMaxMin: maxGold,
-    danoTomadoMaxMin: maxDamageTaken,
-    danoCausadoMaxMin: maxDamageDealt,
   );
 }
 

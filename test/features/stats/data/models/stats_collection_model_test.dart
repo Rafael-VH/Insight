@@ -28,9 +28,6 @@ PlayerPerformance _buildStats(GameMode mode) => PlayerPerformance(
   heroDamagePerMin: 2800,
   deathsPerGame: 2.5,
   towerDamagePerGame: 900,
-  oroMaxMin: 950,
-  danoTomadoMaxMin: 10000,
-  danoCausadoMaxMin: 8000,
 );
 
 void main() {

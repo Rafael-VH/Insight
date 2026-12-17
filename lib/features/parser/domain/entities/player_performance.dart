@@ -29,11 +29,6 @@ class PlayerPerformance {
   final double deathsPerGame;
   final int towerDamagePerGame;
 
-  // Additional stats from images
-  final int oroMaxMin;
-  final int danoTomadoMaxMin;
-  final int danoCausadoMaxMin;
-
   const PlayerPerformance({
     required this.mode,
     required this.totalGames,
@@ -58,9 +53,6 @@ class PlayerPerformance {
     required this.heroDamagePerMin,
     required this.deathsPerGame,
     required this.towerDamagePerGame,
-    required this.oroMaxMin,
-    required this.danoTomadoMaxMin,
-    required this.danoCausadoMaxMin,
   });
 
   PlayerPerformance copyWith({
@@ -87,9 +79,6 @@ class PlayerPerformance {
     int? heroDamagePerMin,
     double? deathsPerGame,
     int? towerDamagePerGame,
-    int? oroMaxMin,
-    int? danoTomadoMaxMin,
-    int? danoCausadoMaxMin,
   }) {
     return PlayerPerformance(
       mode: mode ?? this.mode,
@@ -115,9 +104,6 @@ class PlayerPerformance {
       heroDamagePerMin: heroDamagePerMin ?? this.heroDamagePerMin,
       deathsPerGame: deathsPerGame ?? this.deathsPerGame,
       towerDamagePerGame: towerDamagePerGame ?? this.towerDamagePerGame,
-      oroMaxMin: oroMaxMin ?? this.oroMaxMin,
-      danoTomadoMaxMin: danoTomadoMaxMin ?? this.danoTomadoMaxMin,
-      danoCausadoMaxMin: danoCausadoMaxMin ?? this.danoCausadoMaxMin,
     );
   }
 
@@ -146,9 +132,6 @@ class PlayerPerformance {
       'heroDamagePerMin': heroDamagePerMin,
       'deathsPerGame': deathsPerGame,
       'towerDamagePerGame': towerDamagePerGame,
-      'oroMaxMin': oroMaxMin,
-      'danoTomadoMaxMin': danoTomadoMaxMin,
-      'danoCausadoMaxMin': danoCausadoMaxMin,
     };
   }
 
@@ -191,9 +174,6 @@ class PlayerPerformance {
       heroDamagePerMin: _toInt(json['heroDamagePerMin']),
       deathsPerGame: _toDouble(json['deathsPerGame']),
       towerDamagePerGame: _toInt(json['towerDamagePerGame']),
-      oroMaxMin: _toInt(json['oroMaxMin']),
-      danoTomadoMaxMin: _toInt(json['danoTomadoMaxMin']),
-      danoCausadoMaxMin: _toInt(json['danoCausadoMaxMin']),
     );
   }
 }
