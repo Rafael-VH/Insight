@@ -138,9 +138,15 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
               // ── Contenido principal ───────────────────────────
               body: FadeTransition(
                 opacity: _fadeAnimation,
-                child: IndexedStack(
-                  index: currentIndex,
-                  children: _navigationItems.map((item) => item.page).toList(),
+                child: Stack(
+                  children: _navigationItems.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final item = entry.value;
+                    return Offstage(
+                      offstage: currentIndex != index,
+                      child: item.page,
+                    );
+                  }).toList(),
                 ),
               ),
             ),

@@ -12,10 +12,11 @@ class ParseResult {
 
 /// Clase que contiene conjuntos de patrones compilados para mejor rendimiento
 class _CompiledPatterns {
-  // ==================== WIN RATE PATTERNS (ESTRATEGIA SIMPLE) ====================
+  // ==================== WIN RATE PATTERNS ====================
   static final List<RegExp> winRate = [
+    // Patrón anclado: busca "Tasa de Victorias" o "Win Rate" seguido del porcentaje
+    RegExp(r'(?:Tasa\s*(?:de\s*)?Victorias?|Win\s*Rate)\s*[:\s]*(\d{1,2}\.\d{1,2})\s*%', caseSensitive: false),
     RegExp(r'(\d{1,2}\.\d{2})\s*%'),
-    RegExp(r'(\d{1,2}\.\d{1,2})\s*%'),
     RegExp(r'(\d{1,2})\s*%'),
   ];
 
