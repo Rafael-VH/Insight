@@ -1,20 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:insight/features/history/presentation/bloc/history_bloc.dart';
-import 'package:insight/features/history/presentation/bloc/history_event.dart';
 import 'package:insight/features/upload/domain/usecases/save_game_session.dart';
 import 'package:insight/features/upload/presentation/bloc/upload_event.dart';
 import 'package:insight/features/upload/presentation/bloc/upload_state.dart';
 
 /// BLoC del módulo Stats — post-refactor.
 ///
-/// Su única responsabilidad es orquestar el guardado de una [StatsCollection] nueva tras el flujo de OCR y notificar al [HistoryBloc] para que recargue la lista.
-///
-/// Todo lo relacionado con el historial (carga, eliminación, renombrado, export/import) vive ahora en [HistoryBloc].
+/// Su única responsabilidad es orquestar el guardado de una [StatsCollection]
+/// nueva tras el flujo de OCR y notificar vía callback cuando se guarda
+/// correctamente. No depende de [HistoryBloc] directamente para evitar acoplamiento
+/// presentation→presentation que viola Clean Architecture.
 class UploadBloc extends Bloc<UploadEvent, UploadState> {
   final SaveStatsCollection saveStatsCollection;
-  final HistoryBloc historyBloc;
+  final void Function()? onCollectionSaved;
 
-  UploadBloc({required this.saveStatsCollection, required this.historyBloc})
+  UploadBloc({required this.saveStatsCollection, this.onCollectionSaved})
     : super(StatsInitial()) {
     on<SaveStatsCollectionEvent>(_onSaveStatsCollection);
   }
@@ -45,8 +44,8 @@ class UploadBloc extends Bloc<UploadEvent, UploadState> {
         (_) async {
           emit(const StatsSaved('Estadísticas guardadas correctamente'));
 
-          // Notificar al HistoryBloc para que recargue la lista.
-          historyBloc.add(LoadAllStatsCollectionsEvent());
+          // Notificar vía callback para que quien lo registre recargue la lista.
+          onCollectionSaved?.call();
         },
       );
     } catch (e) {

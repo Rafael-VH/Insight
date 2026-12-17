@@ -51,6 +51,7 @@ import 'package:insight/features/history/data/repositories/history_repository_im
 
 // ── History — Domain ──────────────────────────────────────────────
 import 'package:insight/features/history/domain/repositories/history_repository.dart';
+import 'package:insight/features/history/presentation/bloc/history_event.dart';
 import 'package:insight/features/history/domain/usecases/export_stats_to_json.dart';
 import 'package:insight/features/history/domain/usecases/get_all_stats_collections.dart';
 import 'package:insight/features/history/domain/usecases/get_latest_stats_collection.dart';
@@ -175,7 +176,10 @@ Future<void> init() async {
 
   sl.registerLazySingleton(() => SaveStatsCollection(sl<HistoryRepository>()));
 
-  sl.registerFactory(() => UploadBloc(saveStatsCollection: sl(), historyBloc: sl()));
+  sl.registerFactory(() => UploadBloc(
+    saveStatsCollection: sl(),
+    onCollectionSaved: () => sl<HistoryBloc>().add(LoadAllStatsCollectionsEvent()),
+  ));
 
   // ================================================================
   // OCR
