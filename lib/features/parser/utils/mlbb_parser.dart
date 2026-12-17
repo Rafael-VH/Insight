@@ -599,16 +599,35 @@ class StatsParser {
   GameMode _detectGameMode(String text) {
     final lowerText = text.toLowerCase();
 
-    if (lowerText.contains('clasificatoria') || lowerText.contains('ranked')) {
+    // Patrones con tolerancia a errores de OCR (caracteres confuidos, letras
+    // faltantes o adicionales, etc.)
+    final rankedPattern = RegExp(
+      r'clas[a-z]{0,2}ific[a-z]{0,2}tor[a-z]{0,2}a|ranked|rank1ng',
+      caseSensitive: false,
+    );
+    final classicPattern = RegExp(
+      r'cl[a-a-z]{0,2}s[a-z]{0,2}ica|cl[a-a-z]{0,3}sica|classic|cl[a-a-z]{0,3}sic',
+      caseSensitive: false,
+    );
+    final brawlPattern = RegExp(
+      r'col[a-z]{0,2}seo|col[i1l]seo|brawl|br[a-z]{0,2}wl',
+      caseSensitive: false,
+    );
+    final totalPattern = RegExp(
+      r'todos.*juegos|all.*games|todos.*los.*juegos',
+      caseSensitive: false,
+    );
+
+    if (rankedPattern.hasMatch(lowerText)) {
       _log('Modo detectado por palabra clave: Clasificatoria');
       return GameMode.ranked;
-    } else if (lowerText.contains('clásica') || lowerText.contains('classic')) {
+    } else if (classicPattern.hasMatch(lowerText)) {
       _log('Modo detectado por palabra clave: Clásica');
       return GameMode.classic;
-    } else if (lowerText.contains('coliseo') || lowerText.contains('brawl')) {
+    } else if (brawlPattern.hasMatch(lowerText)) {
       _log('Modo detectado por palabra clave: Coliseo');
       return GameMode.brawl;
-    } else if (lowerText.contains('todos los juegos') || lowerText.contains('all games')) {
+    } else if (totalPattern.hasMatch(lowerText)) {
       _log('Modo detectado por palabra clave: Todos los Juegos');
       return GameMode.total;
     }
