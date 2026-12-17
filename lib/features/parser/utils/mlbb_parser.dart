@@ -637,11 +637,10 @@ class StatsParser {
     return GameMode.total;
   }
 
-  // Logs internos: se almacenan en memoria y se imprimen en consola
-  // para facilitar el diagnóstico de campos que no se extraen correctamente.
+  // Logs internos: se almacenan en memoria para facilitar el diagnóstico
+  // de campos que no se extraen correctamente.
   void _log(String message) {
     _extractionLog.add(message);
-    print('[StatsParser] $message');
   }
 
   List<StatField> getFieldsForVerification(PlayerPerformance stats) {
