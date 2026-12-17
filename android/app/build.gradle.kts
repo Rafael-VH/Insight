@@ -32,7 +32,7 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = rootProject.file("firma/rexthar-release-key.jks")
+            storeFile = file("../../firma/rexthar-release-key.jks")
             storePassword = "98RafaOverdan"
             keyAlias = "RexThar"
             keyPassword = "98RafaOverdan"
