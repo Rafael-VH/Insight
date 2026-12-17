@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:insight/features/upload/domain/entities/upload_mode.dart';
-import 'package:insight/features/upload/presentation/screens/upload/upload_screen.dart';
 
 class UploadHomeScreen extends StatelessWidget {
   const UploadHomeScreen({super.key});
@@ -29,7 +29,7 @@ class UploadHomeScreen extends StatelessWidget {
   }
 
   void _navigateToUpload(BuildContext context, StatsUploadType type) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => UploadScreen(uploadType: type)));
+    context.go('/upload?type=${type == StatsUploadType.byModes ? 'byModes' : 'total'}');
   }
 }
 

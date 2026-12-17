@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insight/core/injection/injection_container.dart' as di;
+import 'package:insight/core/router/app_router.dart';
 import 'package:insight/core/presentation/splash/splash_screen.dart';
 import 'package:insight/features/history/presentation/bloc/history_bloc.dart';
 import 'package:insight/features/history/presentation/bloc/history_event.dart';
 import 'package:insight/features/navigation/presentation/bloc/navigation_bloc.dart';
-import 'package:insight/features/navigation/presentation/screens/main_screen.dart';
 import 'package:insight/features/settings/presentation/bloc/setting/settings_bloc.dart';
 import 'package:insight/features/settings/presentation/bloc/setting/settings_event.dart';
 import 'package:insight/features/settings/presentation/bloc/theme/theme_bloc.dart';
@@ -108,21 +108,21 @@ class MyApp extends StatelessWidget {
           }
 
           if (themeState is ThemeLoaded) {
-            return MaterialApp(
+            return MaterialApp.router(
+              routerConfig: appRouter,
               debugShowCheckedModeBanner: false,
               title: 'Insight',
               theme: ThemeConfig.buildLightTheme(themeState.currentTheme),
               darkTheme: ThemeConfig.buildDarkTheme(themeState.currentTheme),
               themeMode: themeState.themeMode.flutterThemeMode,
-              home: const SplashScreen(),
             );
           }
 
-          return MaterialApp(
+          return MaterialApp.router(
+            routerConfig: appRouter,
             debugShowCheckedModeBanner: false,
             title: 'Insight',
             theme: ThemeData.light(useMaterial3: true),
-            home: const MainScreen(),
           );
         },
       ),
